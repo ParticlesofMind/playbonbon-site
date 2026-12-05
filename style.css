@@ -239,7 +239,7 @@ main.doc .meta { color: var(--choc-soft); margin: 0 0 32px; }
 main.doc h2 { font-size: 24px; margin: 40px 0 8px; letter-spacing: -0.02em; font-weight: 900; }
 main.doc h3 { font-size: 19px; margin: 24px 0 6px; font-weight: 800; }
 main.doc p, main.doc li { color: var(--choc); }
-main.doc ul { padding-left: 22px; }
+main.doc ul, main.doc ol { padding-left: 22px; }
 main.doc li { margin: 6px 0; }
 .card { background: #fff; border: 3px solid var(--choc); border-radius: 20px; padding: 22px 24px; margin: 0 0 18px; box-shadow: 6px 6px 0 var(--line); }
 .card h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
