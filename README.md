@@ -24,7 +24,7 @@ Every store listing links to `https://playbonbon.com/privacy/` and `https://play
 
 With the game installed the phone never loads the page: iOS opens the app on the link (universal links, `.well-known/apple-app-site-association`) and Android does once the link verifies (App Links, `.well-known/assetlinks.json`); the game's `kit.links` routes it (`docs/links.md` in bonbon-games).
 
-GitHub Pages serves files only, so on Pages alone the jump happens in the browser (`location.replace` in the page's head; without JavaScript a `<noscript>` refresh to the home page): `curl -I` sees `200`, a phone lands in the store. The same rules as a server-side `302`: "Server-side 302" below.
+GitHub Pages serves files only, so on Pages alone the jump happens in the browser (`location.replace` in the page's head; without JavaScript a `<noscript>` refresh to the home page): `curl -I` sees `200`, a phone lands in the store. For the same rules as a server-side `302`, see "Server-side 302" below.
 
 ### Files
 
@@ -54,7 +54,7 @@ then commit what changed. `node tools/build-links.mjs --check` fails when a writ
 
 ### Server-side 302
 
-For a real `302` (link previewers and anything else that runs no JavaScript go straight to the store), put the generated Worker in front of the two paths it handles. It needs the domain on Cloudflare (its nameservers moved there, GitHub Pages stays the origin):
+For a real `302` (link previewers and anything else that runs no JavaScript go straight to the store), put the generated Worker in front of the two paths it handles. It needs the domain on Cloudflare (its nameservers moved there, proxied, SSL/TLS mode Full, GitHub Pages stays the origin):
 
 ```
 cd worker && npx wrangler deploy
