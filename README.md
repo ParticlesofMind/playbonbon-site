@@ -16,9 +16,9 @@ Every store listing links to `https://playbonbon.com/privacy/` and `https://play
 
 | Who opens it | Where it goes |
 | --- | --- |
-| iPhone or iPad, game live on the App Store | `https://apps.apple.com/app/id<appStoreId>?pt=<provider token>&ct=<ct>&mt=8` (`pt` left out while studio.json's `appStoreProviderToken` is empty) |
+| iPhone or iPad, game live on the App Store | `https://apps.apple.com/app/id<appStoreId>?pt=<provider token>&ct=<ct>&mt=8` (`pt` left out while studio.json's `appStoreProviderToken` is empty). An iPad asking for the desktop site says Macintosh; `get.js` tells it by its touch screen, on the get page or, behind the Worker, on the home page it was sent to |
 | Android phone, game live on Google Play | `https://play.google.com/store/apps/details?id=<package>&referrer=` + the URL-encoded `utm_source=bonbon&utm_medium=get_link&utm_campaign=<ct>&utm_content=<path>&code=<code>` |
-| anything else, or a store the game is not live on yet | the game on the home page: `/?code=<code>&path=<path>#<slug>`; with a code, the game's card shows it and the link to open on a phone with the game (`site.js`) |
+| anything else, or a store the game is not live on yet | the game on the home page: `/?ct=<ct>&code=<code>&path=<path>#<slug>`; with a code, the game's card shows it and the link to open on a phone with the game (`site.js`) |
 
 `ct` is what was shared (`?ct=score`, `?ct=invite`; `link` when the link has none), at most 40 letters, digits, `_ . ~ -`. The site tracks and stores nothing; the stores count installs per `ct`: Play Console by UTM campaign once the game is live on Play, App Store Connect (App Analytics, Sources, Campaigns) only for links that also carry the provider token `pt`, so not before studio.json's `appStoreProviderToken` is filled in and the pages are rebuilt. `?code=` and a deeper path (`/get/scrub-rush/race?code=K7QM2X`) ride along to Play and the home page; the App Store takes campaign fields only. A deeper path has no page of its own: GitHub Pages serves `404.html`, which loads the same script.
 

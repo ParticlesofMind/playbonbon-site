@@ -30,15 +30,27 @@
       var ref = "utm_source=bonbon&utm_medium=get_link&utm_campaign=" + ct + (path ? "&utm_content=" + path : "") + (code ? "&code=" + code : "");
       return { to: "android", url: "https://play.google.com/store/apps/details?id=" + g.android + "&referrer=" + encodeURIComponent(ref) };
     }
-    var q = [];
+    // ct also marks the visit as a get-link's on the home page, for an iPad the Worker took for a Mac (fromHome).
+    var q = ["ct=" + ct];
     if (code) q.push("code=" + code);
     if (path) q.push("path=" + encodeURIComponent(path));
-    return { to: "web", url: "/" + (q.length ? "?" + q.join("&") : "") + "#" + slug };
+    return { to: "web", url: "/?" + q.join("&") + "#" + slug };
   }
   function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }
-  root.bonbonGet = { target: target, targetFor: targetFor, games: GAMES };
+  /** On the home page, a get-link that was sent there (/?ct=..#<slug>) opened on a phone or tablet: its store, else null. */
+  function fromHome(ua, touch, pathname, search, hash) {
+    var slug = String(hash || "").replace(/^#/, ""), ct = param(search, "ct");
+    if (pathname !== "/" || !ct || !Object.prototype.hasOwnProperty.call(GAMES, slug)) return null;
+    var kind = device(ua, touch);
+    var hit = kind === "web" ? null : targetFor(kind, "/get/" + slug + "/" + param(search, "path"), search);
+    return hit && hit.to !== "web" ? hit : null;
+  }
+  root.bonbonGet = { target: target, targetFor: targetFor, fromHome: fromHome, games: GAMES };
   if (typeof location === "undefined" || typeof navigator === "undefined") return;
-  var hit = target(navigator.userAgent || "", navigator.maxTouchPoints || 0, location.pathname, location.search);
+  var ua = navigator.userAgent || "", touch = navigator.maxTouchPoints || 0;
+  var home = fromHome(ua, touch, location.pathname, location.search, location.hash);
+  if (home) { location.replace(home.url); return; }
+  var hit = target(ua, touch, location.pathname, location.search);
   if (!hit) return;
   location.replace(hit.url);
   // If the browser stays (an in-app browser that blocks the jump), the buttons carry the same links.

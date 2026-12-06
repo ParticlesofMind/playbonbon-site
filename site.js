@@ -27,7 +27,7 @@ document.querySelectorAll(".bonbon").forEach((b) => {
   });
 });
 
-// A get-link opened on a computer lands here as /?code=K7QM2X&path=race#scrub-rush (get/get.js). The code only works in
+// A get-link opened on a computer lands here as /?ct=ghost&code=K7QM2X&path=race#scrub-rush (get/get.js). The code only works in
 // the game, so the game's card shows it with the link to open on a phone that has the game. Nothing is stored.
 (() => {
   const q = new URLSearchParams(location.search);

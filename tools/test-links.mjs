@@ -56,8 +56,8 @@ function expected(g, kind, { ct = "link", path = "", code = "" } = {}, live = g.
     const ref = `utm_source=bonbon&utm_medium=get_link&utm_campaign=${ct}${path ? `&utm_content=${path}` : ""}${code ? `&code=${code}` : ""}`;
     return `https://play.google.com/store/apps/details?id=${g.playPackage}&referrer=${encodeURIComponent(ref)}`;
   }
-  const q = [code && `code=${code}`, path && `path=${encodeURIComponent(path)}`].filter(Boolean);
-  return `/${q.length ? `?${q.join("&")}` : ""}#${g.slug}`;
+  const q = [`ct=${ct}`, code && `code=${code}`, path && `path=${encodeURIComponent(path)}`].filter(Boolean);
+  return `/?${q.join("&")}#${g.slug}`;
 }
 const CASES = [
   { suffix: "/", search: "?ct=score", want: { ct: "score" } },
@@ -87,6 +87,25 @@ async function checkAll(label, games, live, token) {
     // an iPad that asks for the desktop site still counts as iOS in the page script (it has touch)
     assert.equal(page.target(UA.ipad, 5, `/get/${g.slug}/`, "").to, live(g).ios && g.appStoreId ? "ios" : "web");
     assert.equal(page.target(UA.ipad, 0, `/get/${g.slug}/`, "").to, "web");
+    // The Worker cannot see touch, so that iPad gets a Mac's 302 to the home page; get.js there (fromHome) sends it on
+    // to the App Store, and leaves a Mac, a game not on the App Store and a plain visit to the home page alone.
+    for (const c of CASES) {
+      const res = await ask(w, "ipad", `/get/${g.slug}${c.suffix}${c.search}`);
+      const home = new URL(res.location);
+      assert.equal(res.status, 302, `${label} worker ipad ${g.slug}${c.suffix}`);
+      assert.equal(home.pathname + home.search + home.hash, expected(g, "web", c.want, live(g), token), `${label} worker ipad ${g.slug}${c.suffix}`);
+      const onHome = (ua, touch) => page.fromHome(ua, touch, home.pathname, home.search, home.hash);
+      const ios = live(g).ios && g.appStoreId;
+      assert.equal(onHome(UA.ipad, 5)?.url ?? null, ios ? expected(g, "ios", c.want, live(g), token) : null, `${label} home ipad ${g.slug}${c.suffix}`);
+      assert.equal(onHome(UA.iphone, 5)?.url ?? null, ios ? expected(g, "ios", c.want, live(g), token) : null, `${label} home iphone ${g.slug}${c.suffix}`);
+      const play = live(g).android && g.playPackage;
+      assert.equal(onHome(UA.android, 5)?.url ?? null, play ? expected(g, "android", c.want, live(g), token) : null, `${label} home android ${g.slug}${c.suffix}`);
+      assert.equal(onHome(UA.ipad, 0), null, `${label} home mac ${g.slug}${c.suffix}`);
+      assert.equal(onHome(UA.desktop, 0), null, `${label} home desktop ${g.slug}${c.suffix}`);
+      n++;
+    }
+    assert.equal(page.fromHome(UA.ipad, 5, "/", "", `#${g.slug}`), null, "a plain visit to the home page stays");
+    assert.equal(page.fromHome(UA.ipad, 5, "/privacy/", "?ct=score", `#${g.slug}`), null, "only the home page");
   }
   return n;
 }
@@ -112,8 +131,8 @@ assert.deepEqual([passed.status, passed.location, passed.origin], [200, null, ["
 const aasaRes = await ask(w, "desktop", "/.well-known/apple-app-site-association");
 assert.deepEqual([aasaRes.status, aasaRes.type, aasaRes.origin], [200, "application/json", ["/.well-known/apple-app-site-association"]]);
 // The page script and the Worker share one core, generated once.
-const core = (src) => src.slice(src.lastIndexOf("\n", src.indexOf("var GAMES")) + 1, src.indexOf("function target(ua"));
-assert.equal(core(read("get/get.js")).replace(/^ {2}/gm, ""), core(read("worker/get-links.js")));
+const core = (src, end) => src.slice(src.lastIndexOf("\n", src.indexOf("var GAMES")) + 1, src.indexOf(end)).trimEnd();
+assert.equal(core(read("get/get.js"), "root.bonbonGet").replace(/^ {2}/gm, ""), core(read("worker/get-links.js"), "export default"));
 
 // apple-app-site-association: every bundle id with the team id, paths /get/<slug> and /get/<slug>/*
 const aasa = JSON.parse(read(".well-known/apple-app-site-association"));
@@ -141,6 +160,7 @@ assert.equal(read("app-ads.txt").trim(), `google.com, ${cfg.admobPublisherId}, D
 // every get page loads the script, and nothing on the site is set under 13px
 for (const g of cfg.games) assert.match(read(`get/${g.slug}/index.html`), /<script src="\/get\/get\.js"><\/script>/);
 assert.match(read("404.html"), /<script src="\/get\/get\.js"><\/script>/);
+assert.match(read("index.html"), /<script src="\/get\/get\.js"><\/script>/);
 for (const m of read("style.css").matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 13, `style.css font-size ${m[1]}px`);
 
-console.log(`\nok: ${cfg.games.length} games, ${nToday} + ${nLive} get-link cases on get.js and the Worker (302 each), AASA ${details.length} apps, assetlinks ${links.length} of ${cfg.games.length} packages (the rest have no fingerprint yet), app-ads.txt`);
+console.log(`\nok: ${cfg.games.length} games, ${nToday} + ${nLive} get-link cases on get.js and the Worker (302 each; iPad desktop mode included), AASA ${details.length} apps, assetlinks ${links.length} of ${cfg.games.length} packages (the rest have no fingerprint yet), app-ads.txt`);

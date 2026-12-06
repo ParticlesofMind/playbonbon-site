@@ -10,7 +10,7 @@
  *
  * Writes:
  *   get/get.js                              the redirect: iPhone to the App Store, Android to Google Play, the rest to
- *                                           the game on this site (README.md, "Get-links")
+ *                                           the game on this site (README.md, "Get-links"); the home page loads it too
  *   get/<slug>/index.html                   one page per game; deeper paths (/get/<slug>/race) land on 404.html, which
  *                                           loads the same script
  *   .well-known/apple-app-site-association  universal links for every bundle id, paths /get/<slug> and /get/<slug>/*
@@ -83,12 +83,21 @@ const CORE = `  var GAMES = ${JSON.stringify(table)};
       var ref = "utm_source=bonbon&utm_medium=get_link&utm_campaign=" + ct + (path ? "&utm_content=" + path : "") + (code ? "&code=" + code : "");
       return { to: "android", url: "https://play.google.com/store/apps/details?id=" + g.android + "&referrer=" + encodeURIComponent(ref) };
     }
-    var q = [];
+    // ct also marks the visit as a get-link's on the home page, for an iPad the Worker took for a Mac (fromHome).
+    var q = ["ct=" + ct];
     if (code) q.push("code=" + code);
     if (path) q.push("path=" + encodeURIComponent(path));
-    return { to: "web", url: "/" + (q.length ? "?" + q.join("&") : "") + "#" + slug };
+    return { to: "web", url: "/?" + q.join("&") + "#" + slug };
   }
-  function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }`;
+  function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }
+  /** On the home page, a get-link that was sent there (/?ct=..#<slug>) opened on a phone or tablet: its store, else null. */
+  function fromHome(ua, touch, pathname, search, hash) {
+    var slug = String(hash || "").replace(/^#/, ""), ct = param(search, "ct");
+    if (pathname !== "/" || !ct || !Object.prototype.hasOwnProperty.call(GAMES, slug)) return null;
+    var kind = device(ua, touch);
+    var hit = kind === "web" ? null : targetFor(kind, "/get/" + slug + "/" + param(search, "path"), search);
+    return hit && hit.to !== "web" ? hit : null;
+  }`;
 
 out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.domain}/get/<slug>/ sends an iPhone to the App Store, an Android phone
 // to Google Play and anything else to the game on this site, keeping ?ct= (what was shared), ?code= and any deeper path.
@@ -96,9 +105,12 @@ out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.doma
 (function (root) {
   "use strict";
 ${CORE}
-  root.bonbonGet = { target: target, targetFor: targetFor, games: GAMES };
+  root.bonbonGet = { target: target, targetFor: targetFor, fromHome: fromHome, games: GAMES };
   if (typeof location === "undefined" || typeof navigator === "undefined") return;
-  var hit = target(navigator.userAgent || "", navigator.maxTouchPoints || 0, location.pathname, location.search);
+  var ua = navigator.userAgent || "", touch = navigator.maxTouchPoints || 0;
+  var home = fromHome(ua, touch, location.pathname, location.search, location.hash);
+  if (home) { location.replace(home.url); return; }
+  var hit = target(ua, touch, location.pathname, location.search);
   if (!hit) return;
   location.replace(hit.url);
   // If the browser stays (an in-app browser that blocks the jump), the buttons carry the same links.
@@ -128,7 +140,8 @@ export default {
       headers.set("content-type", "application/json");
       return new Response(file.body, { status: file.status, headers: headers });
     }
-    // A server sees no touch count, so an iPad asking for the desktop site lands on the site (get.js there sends it on).
+    // A server sees no touch count, so an iPad asking for the desktop site gets a Mac's 302 to the home page, where
+    // get.js (fromHome) sees its touch screen and sends it on to the App Store.
     var hit = target(request.headers.get("user-agent") || "", 0, url.pathname, url.search);
     if (!hit) return fetch(request);
     return new Response(null, { status: 302, headers: { location: new URL(hit.url, url).href, "cache-control": "private, no-store", vary: "User-Agent" } });

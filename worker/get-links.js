@@ -29,12 +29,21 @@ function targetFor(kind, pathname, search) {
     var ref = "utm_source=bonbon&utm_medium=get_link&utm_campaign=" + ct + (path ? "&utm_content=" + path : "") + (code ? "&code=" + code : "");
     return { to: "android", url: "https://play.google.com/store/apps/details?id=" + g.android + "&referrer=" + encodeURIComponent(ref) };
   }
-  var q = [];
+  // ct also marks the visit as a get-link's on the home page, for an iPad the Worker took for a Mac (fromHome).
+  var q = ["ct=" + ct];
   if (code) q.push("code=" + code);
   if (path) q.push("path=" + encodeURIComponent(path));
-  return { to: "web", url: "/" + (q.length ? "?" + q.join("&") : "") + "#" + slug };
+  return { to: "web", url: "/?" + q.join("&") + "#" + slug };
 }
 function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }
+/** On the home page, a get-link that was sent there (/?ct=..#<slug>) opened on a phone or tablet: its store, else null. */
+function fromHome(ua, touch, pathname, search, hash) {
+  var slug = String(hash || "").replace(/^#/, ""), ct = param(search, "ct");
+  if (pathname !== "/" || !ct || !Object.prototype.hasOwnProperty.call(GAMES, slug)) return null;
+  var kind = device(ua, touch);
+  var hit = kind === "web" ? null : targetFor(kind, "/get/" + slug + "/" + param(search, "path"), search);
+  return hit && hit.to !== "web" ? hit : null;
+}
 
 export default {
   async fetch(request) {
@@ -46,7 +55,8 @@ export default {
       headers.set("content-type", "application/json");
       return new Response(file.body, { status: file.status, headers: headers });
     }
-    // A server sees no touch count, so an iPad asking for the desktop site lands on the site (get.js there sends it on).
+    // A server sees no touch count, so an iPad asking for the desktop site gets a Mac's 302 to the home page, where
+    // get.js (fromHome) sees its touch screen and sends it on to the App Store.
     var hit = target(request.headers.get("user-agent") || "", 0, url.pathname, url.search);
     if (!hit) return fetch(request);
     return new Response(null, { status: 302, headers: { location: new URL(hit.url, url).href, "cache-control": "private, no-store", vary: "User-Agent" } });
