@@ -14,8 +14,11 @@
  *   get/<slug>/index.html                   one page per game; deeper paths (/get/<slug>/race) land on 404.html, which
  *                                           loads the same script
  *   .well-known/apple-app-site-association  universal links for every bundle id, paths /get/<slug> and /get/<slug>/*
- *   .well-known/assetlinks.json             Android App Links for every package (fingerprints from links.json)
+ *   .well-known/assetlinks.json             Android App Links for every package that has a signing fingerprint in
+ *                                           links.json (a package without one is left out: it could never verify)
  *   app-ads.txt                             the AdMob publisher line
+ *   worker/get-links.js                     the same redirect as a server-side 302 (a Cloudflare Worker), for when the
+ *                                           domain sits behind a host that runs code (README.md, "Server-side 302")
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -52,13 +55,8 @@ const table = Object.fromEntries(cfg.games.map((g) => [g.slug, {
 
 const out = new Map();
 
-out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.domain}/get/<slug>/ sends an iPhone to the App Store, an Android phone
-// to Google Play and anything else to the game on this site, keeping ?ct= (what was shared), ?code= and any deeper path.
-// Written by tools/build-links.mjs from tools/links.json: do not edit by hand. Nothing is tracked or stored; the
-// stores count installs per campaign from the link itself.
-(function (root) {
-  "use strict";
-  var GAMES = ${JSON.stringify(table)};
+/** The redirect itself, shared word for word by the page script (get/get.js) and the Worker (worker/get-links.js). */
+const CORE = `  var GAMES = ${JSON.stringify(table)};
   var PT = ${JSON.stringify(pt)};
   function decode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
   function clean(v, max) { return String(v == null ? "" : v).replace(/[^A-Za-z0-9_.~-]/g, "").slice(0, max); }
@@ -90,7 +88,14 @@ out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.doma
     if (path) q.push("path=" + encodeURIComponent(path));
     return { to: "web", url: "/" + (q.length ? "?" + q.join("&") : "") + "#" + slug };
   }
-  function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }
+  function target(ua, touch, pathname, search) { return targetFor(device(ua, touch), pathname, search); }`;
+
+out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.domain}/get/<slug>/ sends an iPhone to the App Store, an Android phone
+// to Google Play and anything else to the game on this site, keeping ?ct= (what was shared), ?code= and any deeper path.
+// Written by tools/build-links.mjs from tools/links.json: do not edit by hand. Nothing is tracked or stored.
+(function (root) {
+  "use strict";
+${CORE}
   root.bonbonGet = { target: target, targetFor: targetFor, games: GAMES };
   if (typeof location === "undefined" || typeof navigator === "undefined") return;
   var hit = target(navigator.userAgent || "", navigator.maxTouchPoints || 0, location.pathname, location.search);
@@ -105,6 +110,30 @@ out.set("get/get.js", `// Get-links (README.md, "Get-links"): https://${cfg.doma
     }
   });
 })(this);
+`);
+
+out.set("worker/get-links.js", `// Get-links as a server-side 302 (README.md, "Server-side 302"): the same rules as get/get.js, answered before any page
+// loads, for a Cloudflare Worker routed on ${cfg.domain}/get/* and ${cfg.domain}/.well-known/apple-app-site-association.
+// Any other path goes on to GitHub Pages untouched.
+// Written by tools/build-links.mjs from tools/links.json: do not edit by hand. Nothing is tracked or stored.
+${CORE.replace(/^  /gm, "")}
+
+export default {
+  async fetch(request) {
+    var url = new URL(request.url);
+    if (url.pathname === "/.well-known/apple-app-site-association") {
+      // GitHub Pages serves this extensionless file as application/octet-stream; Apple asks for application/json.
+      var file = await fetch(request);
+      var headers = new Headers(file.headers);
+      headers.set("content-type", "application/json");
+      return new Response(file.body, { status: file.status, headers: headers });
+    }
+    // A server sees no touch count, so an iPad asking for the desktop site lands on the site (get.js there sends it on).
+    var hit = target(request.headers.get("user-agent") || "", 0, url.pathname, url.search);
+    if (!hit) return fetch(request);
+    return new Response(null, { status: 302, headers: { location: new URL(hit.url, url).href, "cache-control": "private, no-store", vary: "User-Agent" } });
+  },
+};
 `);
 
 const header = `  <header class="site wrap">
@@ -164,9 +193,16 @@ out.set(".well-known/apple-app-site-association", JSON.stringify({
   },
 }, null, 2) + "\n");
 
-out.set(".well-known/assetlinks.json", JSON.stringify(ids.map((pkg) => ({
+// Only packages with a fingerprint: a statement without one can never verify, and some checkers call it malformed.
+const FINGERPRINT = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+for (const pkg of ids) {
+  const bad = (cfg.androidFingerprints[pkg] ?? []).filter((f) => !FINGERPRINT.test(f));
+  if (bad.length) { console.error(`androidFingerprints["${pkg}"]: ${bad.join(", ")} is not a SHA-256 written AA:BB:... (32 upper-case pairs)`); process.exit(1); }
+}
+const signed = ids.filter((pkg) => (cfg.androidFingerprints[pkg] ?? []).length);
+out.set(".well-known/assetlinks.json", JSON.stringify(signed.map((pkg) => ({
   relation: ["delegate_permission/common.handle_all_urls"],
-  target: { namespace: "android_app", package_name: pkg, sha256_cert_fingerprints: cfg.androidFingerprints[pkg] ?? [] },
+  target: { namespace: "android_app", package_name: pkg, sha256_cert_fingerprints: cfg.androidFingerprints[pkg] },
 })), null, 2) + "\n");
 
 // AdMob's line: the publisher id, DIRECT, Google's certification authority id (https://support.google.com/admob/answer/9363762).
@@ -182,7 +218,7 @@ for (const [rel, text] of out) {
   writeFileSync(at, text);
   console.log(`wrote ${rel}`);
 }
-const missing = ids.filter((pkg) => !(cfg.androidFingerprints[pkg] ?? []).length);
-if (missing.length) console.log(`assetlinks.json: no fingerprint yet for ${missing.join(", ")} (tools/links.json androidFingerprints)`);
+const missing = ids.filter((pkg) => !signed.includes(pkg));
+if (missing.length) console.log(`assetlinks.json leaves out ${missing.join(", ")}: no signing fingerprint yet (tools/links.json androidFingerprints)`);
 if (check && stale) process.exit(1);
 if (check) console.log("get-links and association files are up to date");

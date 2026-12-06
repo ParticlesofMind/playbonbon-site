@@ -1,7 +1,6 @@
 // Get-links (README.md, "Get-links"): https://playbonbon.com/get/<slug>/ sends an iPhone to the App Store, an Android phone
 // to Google Play and anything else to the game on this site, keeping ?ct= (what was shared), ?code= and any deeper path.
-// Written by tools/build-links.mjs from tools/links.json: do not edit by hand. Nothing is tracked or stored; the
-// stores count installs per campaign from the link itself.
+// Written by tools/build-links.mjs from tools/links.json: do not edit by hand. Nothing is tracked or stored.
 (function (root) {
   "use strict";
   var GAMES = {"run-luke-run":{"name":"Run Luke, Run!","ios":"6829335143","android":""},"scrub-rush":{"name":"Scrub Rush","ios":"6829341216","android":""},"fear-frame":{"name":"Fear Frame","ios":"","android":""},"stomp-street":{"name":"Stomp Street","ios":"","android":""},"gutspin":{"name":"Gutspin","ios":"","android":""},"gnomes-and-giants":{"name":"Gnomes and Giants","ios":"","android":""},"midway-through-hell":{"name":"Midway Through Hell","ios":"","android":""}};

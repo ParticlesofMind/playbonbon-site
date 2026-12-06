@@ -1,0 +1,9 @@
+# The get-link Worker (README.md, "Server-side 302"). Deploy from this folder: npx wrangler deploy
+# Needs playbonbon.com on Cloudflare; GitHub Pages stays the origin for every path, these two included.
+name = "playbonbon-get-links"
+main = "get-links.js"
+compatibility_date = "2026-11-01"
+routes = [
+  { pattern = "playbonbon.com/get/*", zone_name = "playbonbon.com" },
+  { pattern = "playbonbon.com/.well-known/apple-app-site-association", zone_name = "playbonbon.com" },
+]

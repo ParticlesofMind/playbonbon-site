@@ -4,7 +4,7 @@
   "appleTeamId": "3FLD9UYVVR",
   "admobPublisherId": "pub-1899889468035929",
   "androidFingerprints": {
-    "_comment": "SHA-256 of each app's Play App Signing certificate, \"AA:BB:...\" (Play Console > the app > Test and release > App integrity > App signing key certificate), plus the upload certificate's if test builds should verify too. Empty until the app's first Play upload: Android then treats https://playbonbon.com/get/<slug>/ links as unverified and opens them in the browser, which sends the player to Play.",
+    "_comment": "Placeholder list: one entry per Android package, each empty until that app's first Play upload. Then put the SHA-256 of its app signing key certificate here as \"AA:BB:...\" (Play Console > the app > Test and release > App integrity > App signing), plus the upload key certificate's if builds installed outside Play should verify too, and rebuild. assetlinks.json lists a package only once it has a fingerprint; until then Android opens its get-links in the browser (get/get.js: Play while the game is live there, else the game on the home page).",
     "com.particlesofmind.runlukerun": [],
     "com.particlesofmind.scrubrush": [],
     "com.particlesofmind.fearframe": [],
@@ -52,7 +52,7 @@
       "slug": "stomp-street",
       "name": "Stomp Street",
       "pitch": "Kick a whole street into step",
-      "appStoreId": "",
+      "appStoreId": "6840811001",
       "playPackage": "com.particlesofmind.stompstreet",
       "live": {
         "ios": false,
@@ -63,7 +63,7 @@
       "slug": "gutspin",
       "name": "Gutspin",
       "pitch": "A grotesque slot machine with charms that bend your luck",
-      "appStoreId": "",
+      "appStoreId": "6829482456",
       "playPackage": "com.particlesofmind.gutspin",
       "live": {
         "ios": false,
