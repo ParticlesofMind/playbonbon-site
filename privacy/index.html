@@ -22,7 +22,7 @@
 
     <main class="doc">
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective December 7, 2026</p>
+      <p class="meta">Effective December 8, 2026</p>
 
       <div class="callout">
         <strong>The short version.</strong> You don't need an account to play our games, and we never ask for your name, email or phone number. Our games know you by a random player ID on your device; on iPhone, every BonBon game shares the same one. We use it, along with basic gameplay events and crash reports, to keep the games working and make them better. Ads only appear when you choose to watch one or at a natural break, and Apple or Google handle all payments. We don't sell your data.
@@ -40,7 +40,7 @@
             <tr><td>Gameplay events</td><td>Fixing problems, balancing difficulty, deciding what to make next</td><td>Until we take the game off the stores, or you ask us to delete them</td></tr>
             <tr><td>Leaderboard name and scores</td><td>Showing the leaderboards</td><td>While the leaderboard runs, or until you ask us to delete them</td></tr>
             <tr><td>Ghost runs</td><td>Letting friends race a run you shared</td><td>90 days</td></tr>
-            <tr><td>Game Center player ID and alias</td><td>Game Center sign-in, its leaderboards and live races; the alias can be your name on our leaderboards</td><td>We don't store the ID. An alias used as your name is kept like any leaderboard name</td></tr>
+            <tr><td>Game Center player IDs and alias</td><td>Game Center sign-in, its leaderboards and live races; knowing you are the same player in each of our games and on a new iPhone; the alias can be your name on our leaderboards</td><td>The IDs, until you ask us to delete your data. An alias used as your name is kept like any leaderboard name</td></tr>
             <tr><td>Purchase receipts</td><td>Unlocking what you bought and restoring purchases</td><td>As long as purchases can be restored</td></tr>
             <tr><td>Share link tag</td><td>Knowing which kinds of shares bring players into a game</td><td>With your gameplay events</td></tr>
             <tr><td>Invite code and invite link</td><td>Giving you and a friend you invited the game's reward, once each</td><td>Until we take the game off the stores, or you ask us to delete them</td></tr>
@@ -64,7 +64,7 @@
       <p>Some games let you share a ghost: a recording of your run that a friend can race with a short code. We store the run with your player ID, the game, the course and your display name, and delete it after 90 days. Anyone with the code can see the name and the run.</p>
 
       <h3>Game Center</h3>
-      <p>If you use Game Center in one of our games (iPhone only), Apple gives the game your Game Center player ID, which belongs to that game and isn't your Apple Account, and your Game Center alias. The game uses them to sign you in to Game Center, to send your scores to Game Center's leaderboards and to start live races, where the other players see your alias. We don't store the Game Center player ID. If a game uses your alias as your display name, it is kept like any leaderboard name. Scores you send to Game Center's own leaderboards are held by Apple under Apple's policy.</p>
+      <p>If you use Game Center in one of our games (iPhone only), Apple gives the game your Game Center player ID, which belongs to that game and isn't your Apple Account, and your Game Center alias. The game uses them to sign you in to Game Center, to send your scores to Game Center's leaderboards and to start live races, where the other players see your alias. Apple also gives the game a team player ID, which is the same in every BonBon game and on every device where you use the same Game Center account. We store it with that game's Game Center player ID and your player ID, so your play in different BonBon games, or on a new iPhone, counts as one player. We only do this when Apple says the IDs stay the same for your account, and we never show them to anyone. If a game uses your alias as your display name, it is kept like any leaderboard name. Scores you send to Game Center's own leaderboards are held by Apple under Apple's policy.</p>
 
       <h3>Saved progress</h3>
       <p>Your progress is saved on your device. If your phone backs up apps (iCloud on iPhone, Google's Android backup on Android), that backup can include the game's saves, so a new phone can pick up where you left off. Some games on iPhone also keep your progress in your own iCloud, so a new iPhone or a reinstall gets it back. Those backups and iCloud saves are kept by Apple or Google under their own policies; we don't receive them.</p>
@@ -105,7 +105,7 @@
         <table>
           <thead><tr><th>Service</th><th>What it does</th><th>Data</th></tr></thead>
           <tbody>
-            <tr><td>Supabase</td><td>Stores gameplay events, leaderboards, ghost runs and invites</td><td>Player ID, gameplay events, share link tags, leaderboard names and scores, ghost runs, invite codes and links</td></tr>
+            <tr><td>Supabase</td><td>Stores gameplay events, leaderboards, ghost runs, invites and Game Center links</td><td>Player ID, gameplay events, share link tags, leaderboard names and scores, ghost runs, invite codes and links, Game Center player IDs</td></tr>
             <tr><td>Sentry</td><td>Crash and error reports</td><td>Technical crash details, device model, OS version</td></tr>
             <tr><td>RevenueCat</td><td>Checks purchases and restores them</td><td>Player ID, purchase receipts</td></tr>
             <tr><td>Google AdMob</td><td>Ads (rewarded and between levels)</td><td>Advertising ID (if allowed), IP address, device information</td></tr>
@@ -132,7 +132,7 @@
 
       <h2>Your rights</h2>
       <p>Depending on where you live, you may have the right to see the data we hold about you, correct it, delete it, receive a copy of it, object to how we use it, or withdraw your consent. To use any of these rights, email <a href="mailto:hello@playbonbon.com">hello@playbonbon.com</a> with your player ID (shown in any BonBon game's Settings) and, if it helps, the game and your leaderboard name. We'll reply within 30 days. If you live in the EU, the UK or Switzerland, you can also complain to your local data protection authority.</p>
-      <p>We know you only by your player ID, and it is the one key to everything we hold about you. On Android each game has its own ID, so send the ID from each game you want covered.</p>
+      <p>We know you only by your player ID, and it is the one key to everything we hold about you. On Android each game has its own ID, so send the ID from each game you want covered. On iPhone, if you use Game Center, one player ID is enough: we find the others linked to the same Game Center account.</p>
 
       <h2>Security</h2>
       <p>Data travels over encrypted connections, and only we can read gameplay data and crash reports. Leaderboards only show names and scores, and a ghost run shows only to someone with its code.</p>
