@@ -1,0 +1,96 @@
+{
+  "_comment": "Input for tools/build-links.mjs. games and appStoreProviderToken are copied from studio.json in the bonbon-games repo by `node tools/build-links.mjs --studio <path to studio.json>`; never edit them here. The other fields are the site's own.",
+  "domain": "playbonbon.com",
+  "appleTeamId": "3FLD9UYVVR",
+  "admobPublisherId": "pub-1899889468035929",
+  "androidFingerprints": {
+    "_comment": "Placeholder list: one entry per Android package, each empty until that app's first Play upload. Then put the SHA-256 of its app signing key certificate here as \"AA:BB:...\" (Play Console > the app > Test and release > App integrity > App signing), plus the upload key certificate's if builds installed outside Play should verify too, and rebuild. assetlinks.json lists a package only once it has a fingerprint; until then Android opens its get-links in the browser (get/get.js: Play while the game is live there, else the game on the home page).",
+    "com.particlesofmind.runlukerun": [],
+    "com.particlesofmind.scrubrush": [],
+    "com.particlesofmind.fearframe": [],
+    "com.particlesofmind.stompstreet": [],
+    "com.particlesofmind.gutspin": [],
+    "com.particlesofmind.gnomesandgiants": [],
+    "com.particlesofmind.midwaythroughhell": []
+  },
+  "appStoreProviderToken": "",
+  "games": [
+    {
+      "slug": "run-luke-run",
+      "name": "Run Luke, Run!",
+      "pitch": "Pixel stealth tower climb",
+      "appStoreId": "6829335143",
+      "playPackage": "com.particlesofmind.runlukerun",
+      "live": {
+        "ios": true,
+        "android": false
+      }
+    },
+    {
+      "slug": "scrub-rush",
+      "name": "Scrub Rush",
+      "pitch": "Satisfying cleaning racer",
+      "appStoreId": "6829341216",
+      "playPackage": "com.particlesofmind.scrubrush",
+      "live": {
+        "ios": true,
+        "android": false
+      }
+    },
+    {
+      "slug": "fear-frame",
+      "name": "Fear Frame",
+      "pitch": "Ruin the perfect moment",
+      "appStoreId": "6840810930",
+      "playPackage": "com.particlesofmind.fearframe",
+      "live": {
+        "ios": false,
+        "android": false
+      }
+    },
+    {
+      "slug": "stomp-street",
+      "name": "Stomp Street",
+      "pitch": "Kick a whole street into step",
+      "appStoreId": "6840811001",
+      "playPackage": "com.particlesofmind.stompstreet",
+      "live": {
+        "ios": false,
+        "android": false
+      }
+    },
+    {
+      "slug": "gutspin",
+      "name": "Gutspin",
+      "pitch": "A grotesque slot machine with charms that bend your luck",
+      "appStoreId": "6829482456",
+      "playPackage": "com.particlesofmind.gutspin",
+      "live": {
+        "ios": false,
+        "android": false
+      }
+    },
+    {
+      "slug": "gnomes-and-giants",
+      "name": "Gnomes and Giants",
+      "pitch": "A garden gnome on the loose in a suburb of giants",
+      "appStoreId": "6840477656",
+      "playPackage": "com.particlesofmind.gnomesandgiants",
+      "live": {
+        "ios": false,
+        "android": false
+      }
+    },
+    {
+      "slug": "midway-through-hell",
+      "name": "Midway Through Hell",
+      "pitch": "A lantern, a gun and the long way down",
+      "appStoreId": "6840750775",
+      "playPackage": "com.particlesofmind.midwaythroughhell",
+      "live": {
+        "ios": false,
+        "android": false
+      }
+    }
+  ]
+}
