@@ -1,0 +1,97 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.runlukerun"
+        ],
+        "components": [
+          {
+            "/": "/get/run-luke-run"
+          },
+          {
+            "/": "/get/run-luke-run/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.scrubrush"
+        ],
+        "components": [
+          {
+            "/": "/get/scrub-rush"
+          },
+          {
+            "/": "/get/scrub-rush/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.fearframe"
+        ],
+        "components": [
+          {
+            "/": "/get/fear-frame"
+          },
+          {
+            "/": "/get/fear-frame/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.stompstreet"
+        ],
+        "components": [
+          {
+            "/": "/get/stomp-street"
+          },
+          {
+            "/": "/get/stomp-street/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.gutspin"
+        ],
+        "components": [
+          {
+            "/": "/get/gutspin"
+          },
+          {
+            "/": "/get/gutspin/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.gnomesandgiants"
+        ],
+        "components": [
+          {
+            "/": "/get/gnomes-and-giants"
+          },
+          {
+            "/": "/get/gnomes-and-giants/*"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.midwaythroughhell"
+        ],
+        "components": [
+          {
+            "/": "/get/midway-through-hell"
+          },
+          {
+            "/": "/get/midway-through-hell/*"
+          }
+        ]
+      }
+    ]
+  }
+}
