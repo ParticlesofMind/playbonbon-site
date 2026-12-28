@@ -1,0 +1,19 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "3FLD9UYVVR.com.particlesofmind.puzzleisland"
+        ],
+        "components": [
+          {
+            "/": "/puzzle-island/join*"
+          },
+          {
+            "/": "/puzzle-island/challenge*"
+          }
+        ]
+      }
+    ]
+  }
+}
